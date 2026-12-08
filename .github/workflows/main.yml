@@ -24,6 +24,7 @@ jobs:
         run: |
           cd "clanlord apps/RankCounter/RankCounter31"
           pyinstaller --noconfirm --onefile --windowed --name RankCounter ^
+            --hidden-import=PIL._tkinter_finder ^
             --add-data="rankmessages.txt;." ^
             --add-data="trainers.txt;." ^
             --add-data="specialphrases.txt;." ^
@@ -60,6 +61,7 @@ jobs:
         run: |
           cd "clanlord apps/RankCounter/RankCounter31"
           pyinstaller --noconfirm --windowed --name RankCounter \
+            --hidden-import=PIL._tkinter_finder \
             --add-data="rankmessages.txt:." \
             --add-data="trainers.txt:." \
             --add-data="specialphrases.txt:." \
@@ -98,6 +100,7 @@ jobs:
         run: |
           cd "clanlord apps/RankCounter/RankCounter31"
           pyinstaller --noconfirm --onefile --name RankCounter \
+            --hidden-import=PIL._tkinter_finder \
             --add-data="rankmessages.txt:." \
             --add-data="trainers.txt:." \
             --add-data="specialphrases.txt:." \

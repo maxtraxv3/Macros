@@ -15,6 +15,7 @@ import webbrowser
 import urllib.request
 import urllib.parse
 import io
+import base64
 from datetime import datetime, timezone, timedelta
 try:
     from PIL import Image, ImageTk
@@ -571,8 +572,8 @@ This application is for personal use. Game data and images belong to their respe
 root = tk.Tk()
 root.title("Rank Counter 31.1")
 
-font_path = os.path.join(os.path.dirname(__file__), "KIN668.TTF")
-IMG_DIR = os.path.join(os.path.dirname(__file__), "img")
+font_path = resource_path("KIN668.TTF")
+IMG_DIR = resource_path("img")
 constants.font_path = font_path
 constants.IMG_DIR = IMG_DIR
 constants.root = root
@@ -1188,16 +1189,22 @@ def get_bestiary_image(creature_name):
             bestiary_image_cache[key] = None
             return None
 
+    photo = None
     try:
         img = Image.open(io.BytesIO(data))
         img.thumbnail((128, 128))
         photo = ImageTk.PhotoImage(img)
-        bestiary_image_cache[key] = photo
-        return photo
     except Exception as e:
-        print("Bestiary image decode failed:", e)
-        bestiary_image_cache[key] = None
-        return None
+        # Pillow's ImageTk can fail in frozen builds (missing PIL._tkinter_finder);
+        # fall back to Tk's built-in GIF/PNG loader so images still display.
+        print("ImageTk failed, falling back to Tk PhotoImage:", e)
+        try:
+            photo = tk.PhotoImage(data=base64.b64encode(data).decode("ascii"))
+        except Exception as e2:
+            print("Bestiary image decode failed:", e2)
+            photo = None
+    bestiary_image_cache[key] = photo
+    return photo
 
 def update_creature_preview():
     label = get_selected_creature_label()
@@ -1377,7 +1384,7 @@ for s in seasons:
 
 icon_cache = {}
 for name, img_file in moon_icons.items():
-    path = os.path.join(os.path.dirname(__file__), img_file)
+    path = resource_path(img_file)
     icon_cache[name] = tk.PhotoImage(file=path)
 
 def moon_phase_for_day(day_of_year):

@@ -1,9 +1,16 @@
 import os
+import sys
 import tkinter as tk
 from tkinter import ttk, messagebox
 from datetime import datetime, timezone
 
 from cl_time import *
+
+
+def _resource_path(relative_path):
+    """Absolute path to a bundled resource (works in dev and PyInstaller)."""
+    base_path = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base_path, relative_path)
 
 
 class CLTime:
@@ -22,6 +29,23 @@ class CLTime:
 
         self.build_layout()
         self.update_all()
+
+    def _load_image(self, path, size=64):
+        """Load an image, using Pillow if available and falling back to Tk."""
+        if not os.path.exists(path):
+            return None
+        try:
+            from PIL import Image, ImageTk
+            img = Image.open(path)
+            img.thumbnail((size, size))
+            return ImageTk.PhotoImage(img)
+        except Exception as e:
+            print("ImageTk unavailable, using Tk loader:", e)
+        try:
+            return tk.PhotoImage(file=path)
+        except Exception as e:
+            print("Could not load image:", path, e)
+            return None
 
     def header(self, text):
         return ttk.Label(self.main, text=text, style="Header.TLabel")
@@ -120,26 +144,16 @@ class CLTime:
 
         # Zodiac images
         info = cl.zodiac_info
-        sprite_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "img", info["gilded_sprite_id"] and f"{info['gilded_sprite_id']}.png" or "")
-        star_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "img", f"{info['star_icon_id']}.png")
-        try:
-            from PIL import Image, ImageTk
-            if os.path.exists(sprite_path):
-                img = Image.open(sprite_path)
-                img.thumbnail((64, 64))
-                self._zodiac_photo = ImageTk.PhotoImage(img)
-                self.zodiac_image_label.config(image=self._zodiac_photo, text="")
-            else:
-                self.zodiac_image_label.config(image="", text="")
-            if os.path.exists(star_path):
-                img = Image.open(star_path)
-                img.thumbnail((64, 64))
-                self._zodiac_star_photo = ImageTk.PhotoImage(img)
-                self.zodiac_star_label.config(image=self._zodiac_star_photo, text="")
-            else:
-                self.zodiac_star_label.config(image="", text="")
-        except Exception as e:
-            print("Zodiac image load failed:", e)
+        sprite_path = _resource_path(os.path.join("img", f"{info['gilded_sprite_id']}.png"))
+        star_path = _resource_path(os.path.join("img", f"{info['star_icon_id']}.png"))
+        self._zodiac_photo = self._load_image(sprite_path)
+        self.zodiac_image_label.config(
+            image=self._zodiac_photo if self._zodiac_photo else "", text="" if self._zodiac_photo else ""
+        )
+        self._zodiac_star_photo = self._load_image(star_path)
+        self.zodiac_star_label.config(
+            image=self._zodiac_star_photo if self._zodiac_star_photo else "", text="" if self._zodiac_star_photo else ""
+        )
 
         next_col = cl_to_real(cl.ic_day + 1, 23, 10)
         self.lbl_coliseum.config(text=f"Coliseum opens at {fmt_real(next_col)}")
