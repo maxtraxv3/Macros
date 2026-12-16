@@ -1,0 +1,77 @@
+set failequip 0
+set inbag 0
+set inuse 0
+
+@login
+{
+label wordsearchloop
+set logck @env.textlog
+    if logck > "Your pendant binds you more tightly to this plane while you wear it."
+        set failcheck 1
+            set inuse 0
+                call putaway
+    end if
+    if logck > "you have no"
+        set failequip 1
+    end if
+//    if logck > ""
+//        set inuse 0
+//    end if
+pause 1 // this one pause my make it miss the line can not remove in new clients
+goto wordsearchloop
+}
+
+F12
+{
+if purgon == 1
+"/equip Purgatory\r"
+    pause 3
+        if failequip == 0
+            call trypurgloop
+                end if
+        else if failequip == 1
+            set failequip 0
+                pause 2
+                    "/bag /remove purgatory\r"
+                        set inbag 1
+                            pause 3
+                                if failequip == 0
+                                    "/equip Purgatory\r"
+                                        call trypurgloop
+                                end if
+        else
+            message "* You havent got a Purgatory Pendent."
+        end if
+end if
+}
+
+trypurgloop
+{
+label top
+if failcheck == 1
+    goto endnow
+else
+label retry
+    if inuse == 0
+        set inuse 1
+            "/useitem neck\r"
+                pause 3
+                    if failcheck == 0
+                        goto retry
+                    end if
+    end if
+goto top
+label endnow
+}
+
+putaway
+{
+if inbag == 0
+    "/unequip Purgatory\r"
+else
+    "/selectitem Purgatory\r"
+        "/bag /add purgatory\r"
+end if
+set failcheck 0
+set inuse 0
+}
