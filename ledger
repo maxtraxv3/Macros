@@ -1,0 +1,60 @@
+"/train"
+{
+if @text.word[0] != ""
+    if @text.word[1]  != ""
+        "/bag /remove training ledger \r"
+            if @my.right_item != ""
+                set save_right_hand @my.right_item
+            end if
+                pause 2
+                    "/equip trainingledger \r"
+                        "/use " @text.word[0] " " @text.word[1] " \r"
+                            if save_right_hand != ""
+                                "/equip " save_right_hand " \r"
+                            end if
+                                "/selectitem \"training ledger\" \r"
+                                    pause 1
+                                        "/bag /add \r"
+    else
+        call endmessage
+            goto endmacro
+    end if
+else
+    call endmessage
+        goto endmacro
+end if
+label endmacro
+}
+
+"/judge"
+{
+if @text.word[0] != ""
+    if @text.word[1]  != ""
+        "/bag /remove training ledger \r"
+            if @my.right_item != ""
+                set save_right_hand @my.right_item
+            end if
+                pause 2
+                    "/equip trainingledger \r"
+                        "/use /judge " @text.word[0] " " @text.word[1] " \r"
+                            if save_right_hand != ""
+                                "/equip " save_right_hand " \r"
+                            end if
+                                "/selectitem \"training ledger\" \r"
+                                    pause 1
+                                        "/bag /add \r"
+    else
+        call endmessage
+            goto endmacro
+    end if
+else
+    call endmessage
+        goto endmacro
+end if
+label endmacro
+}
+
+endmessage
+{
+message "/usage /train <trainer> <exile name>"
+}
