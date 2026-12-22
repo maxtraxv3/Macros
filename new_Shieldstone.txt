@@ -15,6 +15,7 @@ goto start
 Equip
 {
 "/equip shieldstone\r"
+pause 2
 "/useitem shieldstone\r"
 }
 
